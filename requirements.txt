@@ -1,0 +1,16 @@
+# Core Web Framework (Windows Python 3.11/3.12/3.13+ & Linux wheel-safe)
+fastapi==0.92.0
+uvicorn==0.17.6
+starlette==0.25.0
+pydantic==1.10.21
+Jinja2==3.1.6
+python-multipart>=0.0.9
+itsdangerous==2.1.2
+python-dotenv==1.2.4
+httpx==0.23.3
+PyYAML>=6.0.2
+
+# Note: Supabase connects over HTTPS REST using httpx + SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
+# (no C compiler or psycopg2 required on Windows).
+# If you instead use a direct PostgreSQL DATABASE_URL on Render, uncomment:
+# psycopg2-binary>=2.9.9

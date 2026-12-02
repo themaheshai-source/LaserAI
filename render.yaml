@@ -1,0 +1,122 @@
+# Render Blueprint for LaserAI
+# Deploys TWO completely separate web services sharing ONE Render PostgreSQL database:
+#   1. laserai-public  -> Public User App (share this URL with customers)
+#   2. laserai-admin   -> Private Admin Portal (owner/authorized admins ONLY; never share publicly)
+
+databases:
+  - name: laserai-db
+    databaseName: laserai
+    user: laserai_user
+    plan: starter
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. PUBLIC USER APP — Share this URL with customers
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: laserai-public
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: python3 scripts/run_migrations.py
+    startCommand: uvicorn apps.public_app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PUBLIC_APP_URL
+        sync: false # Set to actual Render URL or custom domain, e.g. https://laserai.onrender.com
+      - key: API_BASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: laserai-db
+          property: connectionString
+      - key: TRUSTED_PROXY_IPS
+        value: ""
+      - key: ERGO_API_KEY
+        sync: false
+      - key: ERGO_API_BASE_URL
+        sync: false
+      - key: ERGO_MODEL_NAME
+        sync: false
+      - key: ERGO_TIMEOUT_SECONDS
+        value: "60"
+      - key: ERGO_SUPPORTS_STREAMING
+        value: "false"
+      - key: RAZORPAY_ENABLED
+        value: "true"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_ENABLED
+        value: "false"
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: FREE_SUCCESSFUL_RESPONSES
+        value: "5"
+      - key: CREDITS_PER_SUCCESSFUL_RESPONSE
+        value: "10"
+      - key: DEFAULT_CURRENCY
+        value: INR
+
+  # ---------------------------------------------------------------------------
+  # 2. PRIVATE ADMIN PORTAL — Owner / Authorized Admins ONLY (Do NOT share publicly)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: laserai-admin
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: python3 scripts/run_migrations.py
+    startCommand: uvicorn apps.admin_portal.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: ADMIN_APP_URL
+        sync: false # Set to actual Admin URL or custom subdomain, e.g. https://laserai-admin.onrender.com
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: laserai-db
+          property: connectionString
+      - key: ADMIN_ALLOWLIST_EMAILS
+        sync: false # Comma-separated authorized admin emails, e.g. owner@example.com
+      - key: ADMIN_MFA_REQUIRED
+        value: "true"
+      - key: ADMIN_SESSION_TTL_HOURS
+        value: "12"
+      - key: ADMIN_MAX_LOGIN_ATTEMPTS
+        value: "5"
+      - key: ADMIN_LOCKOUT_MINUTES
+        value: "15"
+      # Presence-only diagnostic visibility (never exposed to browser)
+      - key: ERGO_API_KEY
+        sync: false
+      - key: ERGO_API_BASE_URL
+        sync: false
+      - key: ERGO_MODEL_NAME
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_ENABLED
+        value: "false"

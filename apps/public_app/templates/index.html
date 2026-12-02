@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaserAI — Ergo</title>
+  <link rel="stylesheet" href="/static/css/public.css" />
+  {% if razorpay_enabled %}
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  {% endif %}
+</head>
+<body>
+  <!-- Ambient Apple-style Liquid Glass Mesh Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Floating Frosted Glass Sidebar -->
+    <aside id="sidebar" class="sidebar glass-panel" aria-label="Conversation history">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon-wrap">
+            <svg class="brand-mark" viewBox="0 0 28 28" width="20" height="20" aria-hidden="true">
+              <path d="M7.5 21L14 6.5L20.5 21H17L14 14.2L11 21H7.5Z" fill="currentColor"/>
+              <circle cx="14" cy="20.5" r="2" fill="url(#laserGrad)"/>
+              <defs>
+                <linearGradient id="laserGrad" x1="12" y1="18" x2="16" y2="23" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38bdf8"/>
+                  <stop offset="1" stop-color="#6366f1"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="brand-name">LaserAI</span>
+        </div>
+        <button id="close-sidebar-btn" class="glass-icon-btn mobile-only" aria-label="Close sidebar">&times;</button>
+      </div>
+
+      <button id="new-chat-btn" class="btn-new-chat">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M10 4v12M4 10h12"/>
+        </svg>
+        <span>New Chat</span>
+      </button>
+
+      <div class="sidebar-section-label">Recent</div>
+      <nav id="conversation-list" class="conversation-list" aria-label="Saved conversations"></nav>
+
+      <div class="sidebar-footer">
+        <button id="open-wallet-btn" class="sidebar-action-btn" type="button">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/>
+            <path d="M13 10h4.5"/>
+          </svg>
+          <span>Billing &amp; Receipts</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Glass Workspace -->
+    <main class="main-area">
+      <header class="topbar glass-bar">
+        <div class="topbar-left">
+          <button id="menu-btn" class="glass-icon-btn mobile-only" aria-label="Open conversations">
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3.5 6h13M3.5 10h13M3.5 14h13"/>
+            </svg>
+          </button>
+          <span id="active-chat-title" class="chat-title">Ergo</span>
+        </div>
+        <div class="topbar-right">
+          <button id="topbar-upgrade-btn" class="btn-glass-pill" type="button">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 2.5l2.2 4.6 5.1.7-3.7 3.6.9 5.1-4.5-2.4-4.5 2.4.9-5.1-3.7-3.6 5.1-.7L10 2.5z"/>
+            </svg>
+            <span>Plus</span>
+          </button>
+          <button id="theme-toggle-btn" class="glass-icon-btn" aria-label="Toggle light or dark theme" title="Toggle theme">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="maintenance-banner" class="banner-warn hidden">
+        LaserAI is temporarily undergoing maintenance. Please check back shortly.
+      </div>
+
+      <!-- Chat Feed -->
+      <section id="chat-feed" class="chat-feed" aria-live="polite">
+        <div id="empty-state" class="empty-state">
+          <div class="hero-orb">
+            <div class="hero-orb-inner">
+              <svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
+                <path d="M7.5 21L14 6.5L20.5 21H17L14 14.2L11 21H7.5Z" fill="currentColor"/>
+                <circle cx="14" cy="20.5" r="2" fill="#38bdf8"/>
+              </svg>
+            </div>
+          </div>
+          <h1>How can Ergo help today?</h1>
+          <p class="empty-subtitle">Ask anything, write code, or drop a file to explore ideas effortlessly.</p>
+          <div class="prompt-suggestions">
+            <button class="suggestion-chip" data-prompt="Explain how PostgreSQL row locking prevents double spending in 5 concise bullet points.">PostgreSQL row locking</button>
+            <button class="suggestion-chip" data-prompt="Write a clean Python function to validate Indian GSTIN format with unit tests.">Python GSTIN validator</button>
+            <button class="suggestion-chip" data-prompt="Who are you and what can you help me with?">Introduce yourself</button>
+          </div>
+        </div>
+        <div id="messages-container" class="messages-container"></div>
+      </section>
+
+      <!-- Floating Glass Composer -->
+      <footer class="composer-wrap">
+        <div id="chat-error" class="chat-error hidden" role="alert"></div>
+        <div id="attachments-tray" class="attachments-tray hidden"></div>
+        <form id="chat-form" class="composer-box glass-composer">
+          <textarea
+            id="message-input"
+            class="composer-input"
+            rows="1"
+            placeholder="Ask Ergo anything..."
+            maxlength="12000"
+            required
+          ></textarea>
+          <div class="composer-controls">
+            <div class="model-picker">
+              <input type="file" id="file-upload-input" class="hidden" multiple />
+              <button type="button" id="attach-file-btn" class="btn-attach" title="Attach file">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.8 7.6l-5.7 5.7a2.5 2.5 0 0 1-3.5-3.5l6.4-6.4a4 4 0 0 1 5.6 5.6l-6.4 6.4a5.5 5.5 0 0 1-7.8-7.8l5.7-5.7"/>
+                </svg>
+                <span>Attach</span>
+              </button>
+              <label for="model-select" class="sr-only">Model</label>
+              <select id="model-select" class="model-select" aria-label="AI Model">
+                <option value="ergo" selected>Ergo</option>
+              </select>
+            </div>
+            <button id="send-btn" type="submit" class="btn-send" aria-label="Send message">
+              <svg class="send-arrow" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 15.5V4.5M5.5 9L10 4.5 14.5 9"/>
+              </svg>
+              <span class="send-spinner hidden" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Frosted Glass Upgrade Modal -->
+  <div id="upgrade-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+    <div class="modal-card glass-modal">
+      <div class="modal-header">
+        <h2 id="upgrade-title">Continue with LaserAI</h2>
+        <button class="glass-icon-btn modal-close" data-close="upgrade-modal" aria-label="Close">&times;</button>
+      </div>
+      <p id="upgrade-subtitle" class="modal-subtitle">
+        Unlock a one-time credit pack to keep chatting with Ergo seamlessly.
+      </p>
+
+      <div class="country-bar">
+        <label for="country-select">Region</label>
+        <select id="country-select" class="country-select">
+          <option value="IN">India (INR ₹)</option>
+          <option value="US">United States (USD $)</option>
+          <option value="GB">United Kingdom (GBP £)</option>
+        </select>
+      </div>
+
+      <div id="plans-container" class="plans-grid"></div>
+      <div id="payment-status" class="payment-status hidden"></div>
+
+      <p class="modal-footnote">
+        One-time credit pack (not a recurring subscription). Inactive free sessions are automatically cleared after 10 days; free-plan uploads stay in browser storage.
+      </p>
+    </div>
+  </div>
+
+  <!-- Frosted Glass Billing & Receipts Modal -->
+  <div id="wallet-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wallet-title">
+    <div class="modal-card glass-modal">
+      <div class="modal-header">
+        <h2 id="wallet-title">Billing &amp; Receipts</h2>
+        <button class="glass-icon-btn modal-close" data-close="wallet-modal" aria-label="Close">&times;</button>
+      </div>
+      <div id="wallet-stats" class="wallet-stats-grid"></div>
+      <h3 class="subhead">Recent Transactions</h3>
+      <div id="wallet-transactions" class="table-scroll"></div>
+      <h3 class="subhead">Credit Ledger</h3>
+      <div id="wallet-ledger" class="table-scroll"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/public.js" defer></script>
+</body>
+</html>

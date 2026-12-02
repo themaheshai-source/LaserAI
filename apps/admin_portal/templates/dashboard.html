@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>LaserAI — Private Admin Dashboard</title>
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="sidebar-top">
+        <span class="badge-private">PRIVATE ADMIN</span>
+        <h2>LaserAI Ops</h2>
+        <div class="admin-user-pill">{{ admin_email }} ({{ admin_role }})</div>
+      </div>
+      <nav class="admin-nav">
+        <button class="nav-item active" data-tab="overview">A. Overview</button>
+        <button class="nav-item" data-tab="guests">B. Guest Sessions</button>
+        <button class="nav-item" data-tab="payments">C. Payments</button>
+        <button class="nav-item" data-tab="credits">D. Credit Management</button>
+        <button class="nav-item" data-tab="models">E. AI &amp; Models</button>
+        <button class="nav-item" data-tab="plans">F. Pricing &amp; Plans</button>
+        <button class="nav-item" data-tab="settings">G. Platform Settings</button>
+        <button class="nav-item" data-tab="audit">H. Audit &amp; Health</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button id="logout-btn" class="btn-danger-outline">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div id="admin-toast" class="toast hidden"></div>
+
+      <!-- A. Overview -->
+      <section id="tab-overview" class="tab-panel">
+        <div class="panel-header">
+          <h1>Business Overview</h1>
+          <select id="overview-days" class="input-sm">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </div>
+        <div id="overview-kpis" class="kpi-grid"></div>
+        <div class="card">
+          <h3>Verified Revenue &amp; Refunds by Currency</h3>
+          <div id="overview-revenue"></div>
+        </div>
+        <div class="card">
+          <h3>Daily AI Usage &amp; Estimated Provider Cost</h3>
+          <div id="overview-daily"></div>
+        </div>
+      </section>
+
+      <!-- B. Guest Sessions -->
+      <section id="tab-guests" class="tab-panel hidden">
+        <div class="panel-header">
+          <h1>Guest Sessions</h1>
+          <div class="inline-controls">
+            <input id="guest-search" type="search" placeholder="Search session ID or country..." class="input-sm" />
+            <button id="guest-search-btn" class="btn-secondary">Search</button>
+          </div>
+        </div>
+        <div class="card table-wrap" id="guests-table"></div>
+      </section>
+
+      <!-- C. Payments -->
+      <section id="tab-payments" class="tab-panel hidden">
+        <div class="panel-header">
+          <h1>Payments &amp; Webhooks</h1>
+          <a href="/admin-api/v1/payments/export.csv" class="btn-secondary">Export CSV</a>
+        </div>
+        <div class="card table-wrap">
+          <h3>Transactions</h3>
+          <div id="payments-table"></div>
+        </div>
+        <div class="card table-wrap">
+          <h3>Webhook Processing Events</h3>
+          <div id="webhooks-table"></div>
+        </div>
+      </section>
+
+      <!-- D. Credit Management -->
+      <section id="tab-credits" class="tab-panel hidden">
+        <h1>Credit Management &amp; Immutable Ledger</h1>
+        <div class="card">
+          <h3>Audited Manual Credit Adjustment</h3>
+          <form id="credit-adjust-form" class="grid-form">
+            <input id="adj-guest-id" placeholder="Guest Session ID (e.g. gs_...)" required />
+            <input id="adj-delta" type="number" placeholder="Delta (+1000 or -500)" required />
+            <input id="adj-reason" placeholder="Required audit reason (min 5 chars)" required minlength="5" />
+            <button type="submit" class="btn-primary">Apply Adjustment</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <h3>Recent Credit Ledger Entries</h3>
+          <div id="ledger-table"></div>
+        </div>
+      </section>
+
+      <!-- E. AI / Model Management -->
+      <section id="tab-models" class="tab-panel hidden">
+        <h1>AI Provider &amp; Model Status</h1>
+        <div class="card">
+          <h3>Environment Configuration Status (Secrets Never Displayed)</h3>
+          <div id="env-status-grid" class="kpi-grid"></div>
+        </div>
+        <div class="card table-wrap">
+          <h3>Configured Models</h3>
+          <div id="models-table"></div>
+        </div>
+      </section>
+
+      <!-- F. Pricing & Plans -->
+      <section id="tab-plans" class="tab-panel hidden">
+        <h1>Pricing &amp; Regional Plans</h1>
+        <div class="card table-wrap">
+          <h3>Plans</h3>
+          <div id="plans-table"></div>
+        </div>
+        <div class="card table-wrap">
+          <h3>Country Pricing (Server-Owned)</h3>
+          <div id="country-pricing-table"></div>
+        </div>
+      </section>
+
+      <!-- G. Platform Settings -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <h1>Platform Settings</h1>
+        <div class="card">
+          <form id="platform-settings-form" class="form-stack">
+            <div class="grid-2">
+              <label><span>Public Site Name</span><input id="set-site-name" /></label>
+              <label><span>Free Successful Responses</span><input id="set-free-limit" type="number" min="0" /></label>
+              <label><span>Credits per Successful Response</span><input id="set-credit-cost" type="number" min="1" /></label>
+              <label><span>Guest Session TTL (Days)</span><input id="set-guest-ttl" type="number" min="1" /></label>
+              <label><span>Data Retention (Days)</span><input id="set-retention" type="number" min="1" /></label>
+              <label><span>Maintenance Mode</span>
+                <select id="set-maintenance"><option value="false">Off</option><option value="true">On (Pause Public Chat)</option></select>
+              </label>
+              <label><span>Razorpay Enabled</span>
+                <select id="set-razorpay"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </label>
+              <label><span>Stripe Enabled</span>
+                <select id="set-stripe"><option value="false">Disabled</option><option value="true">Enabled</option></select>
+              </label>
+            </div>
+            <label><span>Change Reason (Required for Audit Log)</span><input id="set-reason" required minlength="3" placeholder="e.g. Updated credit deduction rate" /></label>
+            <button type="submit" class="btn-primary">Save Settings</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- H. Audit & Health -->
+      <section id="tab-audit" class="tab-panel hidden">
+        <h1>Audit Logs &amp; System Health</h1>
+        <div class="card" id="health-summary"></div>
+        <div class="card table-wrap">
+          <h3>Recent Audit Events</h3>
+          <div id="audit-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/admin.js" defer></script>
+</body>
+</html>
